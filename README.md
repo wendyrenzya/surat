@@ -2,6 +2,14 @@
 
 Webmail kecil di Cloudflare Workers: terima email lewat Email Routing, kirim lewat Brevo, simpan di D1 dan R2.
 
+![Kotak masuk](docs/inbox.jpg)
+
+| Masuk | Tulis email |
+|---|---|
+| ![Halaman masuk](docs/login.jpg) | ![Tulis email](docs/tulis.jpg) |
+
+Semua data di gambar adalah data contoh.
+
 ## Pasang
 
 ```sh
