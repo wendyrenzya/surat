@@ -1,0 +1,21 @@
+name = "surat"
+main = "src/index.ts"
+compatibility_date = "2024-09-23"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "surat-db"
+database_id = "GANTI_DENGAN_DATABASE_ID"
+
+[[r2_buckets]]
+binding = "ATTACHMENTS"
+bucket_name = "surat-attachments"
+
+# Set secret (jangan taruh di sini):
+#   wrangler secret put BREVO_API_KEY
+#

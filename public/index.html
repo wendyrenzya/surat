@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Surat</title>
+<link rel="icon" href="/logo.png">
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+  :root {
+    --navy: #0b1c37;
+    --primary: #0276fc;
+    --primary-dark: #0159c9;
+    --primary-light: #38bdf8;
+    --bg: #f4f6fa;
+    --surface: #ffffff;
+    --border: #e2e8f0;
+    --text: #0b1c37;
+    --muted: #6b7686;
+    --danger: #dc2626;
+    --danger-dark: #b91c1c;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font-family: inherit; }
+  svg[data-lucide], svg.lucide { width: 18px; height: 18px; flex-shrink: 0; display: inline-block; }
+
+  /* ---------- Login ---------- */
+  #login {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  #login .card {
+    width: 100%;
+    max-width: 380px;
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 36px 32px;
+    box-shadow: 0 10px 40px rgba(11,28,55,0.08);
+  }
+  #login .brand { display: flex; flex-direction: column; align-items: center; margin-bottom: 28px; }
+  #login .brand img { width: 168px; height: 168px; margin-bottom: 12px; }
+  #login .brand h1 { font-size: 20px; margin: 0; color: var(--navy); }
+  #login .brand p { font-size: 13px; color: var(--muted); margin: 4px 0 0; }
+  .field { position: relative; margin-bottom: 14px; }
+  .field svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+  .field input {
+    width: 100%; padding: 12px 14px 12px 40px; background: var(--bg);
+    border: 1px solid var(--border); color: var(--text); border-radius: var(--radius-sm);
+    font-size: 14px;
+  }
+  .field input:focus { outline: none; border-color: var(--primary); background: var(--surface); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    background: var(--primary); color: #fff; border: none; padding: 11px 18px;
+    border-radius: var(--radius-sm); cursor: pointer; font-size: 14px; font-weight: 600;
+    transition: background .15s;
+  }
+  .btn:hover { background: var(--primary-dark); }
+  .btn.block { width: 100%; }
+  .btn.ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+  .btn.ghost:hover { background: var(--bg); color: var(--text); }
+  .btn.danger { background: var(--danger); }
+  .btn.danger:hover { background: var(--danger-dark); }
+  .error-text { color: var(--danger); font-size: 13px; min-height: 18px; margin: 4px 0; }
+
+  /* ---------- App shell ---------- */
+  #app { display: none; height: 100vh; overflow: hidden; }
+  #app.active { display: flex; flex-direction: column; }
+
+  .topbar {
+    display: none;
+    align-items: center; gap: 12px;
+    padding: 10px 14px; background: var(--surface); border-bottom: 1px solid var(--border);
+    flex-shrink: 0; position: relative; z-index: 35;
+  }
+  .topbar .icon-btn { color: var(--navy); }
+  .topbar .brand-mini { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--navy); }
+  .topbar .brand-mini img { width: 24px; height: 24px; }
+  .topbar .spacer { flex: 1; }
+
+  .shell { flex: 1; display: flex; min-height: 0; }
+
+  .sidebar {
+    width: 240px; flex-shrink: 0; background: var(--surface); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; padding: 20px 14px;
+  }
+  .sidebar .brand { display: flex; align-items: center; gap: 10px; padding: 0 6px 20px; }
+  .sidebar .brand img { width: 32px; height: 32px; }
+  .sidebar .brand span { font-weight: 700; color: var(--navy); font-size: 16px; }
+  .compose-btn { margin-bottom: 18px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--radius-sm);
+    cursor: pointer; color: var(--muted); font-size: 14px; font-weight: 500; margin-bottom: 2px;
+  }
+  .nav-item:hover { background: var(--bg); color: var(--text); }
+  .nav-item.active { background: #e8f2ff; color: var(--primary); }
+  .nav-item .badge { margin-left: auto; background: var(--primary); color: #fff; font-size: 11px; padding: 1px 7px; border-radius: 999px; }
+  .sidebar .spacer { flex: 1; }
+  .sidebar .divider { height: 1px; background: var(--border); margin: 10px 0; }
+  .sidebar .who { display: flex; align-items: center; gap: 8px; padding: 8px 12px; font-size: 12px; color: var(--muted); word-break: break-all; }
+  .sidebar .who .avatar { width: 24px; height: 24px; flex-shrink: 0; }
+
+  .avatar {
+    width: 36px; height: 36px; border-radius: 50%; background: var(--primary); color: #fff;
+    display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px;
+    flex-shrink: 0; text-transform: uppercase;
+  }
+
+  .col-list {
+    width: 340px; flex-shrink: 0; border-right: 1px solid var(--border); overflow-y: auto; background: var(--surface);
+  }
+  .list-header { padding: 16px 20px 8px; font-size: 18px; font-weight: 700; color: var(--navy); }
+  .list-item { display: flex; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--border); cursor: pointer; align-items: flex-start; }
+  .list-item:hover { background: var(--bg); }
+  .list-item.selected { background: #e8f2ff; }
+  .list-item .content { min-width: 0; flex: 1; }
+  .list-item .row1 { display: flex; justify-content: space-between; gap: 8px; }
+  .list-item .from { font-size: 14px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .list-item.unread .from { font-weight: 700; }
+  .list-item .date { font-size: 11px; color: var(--muted); flex-shrink: 0; }
+  .list-item .subj { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .list-item.unread .subj { color: var(--text); }
+  .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 60px 20px; color: var(--muted); text-align: center; gap: 10px; }
+  .empty-state svg { color: var(--border); width: 40px; height: 40px; }
+
+  .col-detail { flex: 1; overflow-y: auto; background: var(--bg); min-width: 0; }
+  .detail-inner { max-width: 760px; margin: 0 auto; padding: 28px 28px 60px; }
+  .detail-toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+  .detail-toolbar .icon-btn { display: none; }
+  .detail-card { background: var(--surface); border-radius: var(--radius); padding: 24px; box-shadow: 0 1px 3px rgba(11,28,55,0.05); }
+  .detail-card h2 { margin: 0 0 14px; font-size: 20px; color: var(--navy); }
+  .meta-row { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+  .meta-row .meta-text b { color: var(--text); }
+  .meta-row .meta-text .addr { color: var(--muted); font-size: 13px; }
+  .meta-row .meta-text .date { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .att-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .att {
+    display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; background: var(--bg);
+    border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; text-decoration: none; color: var(--text);
+  }
+  .att:hover { border-color: var(--primary); color: var(--primary); }
+
+  .icon-btn {
+    display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px;
+    border-radius: 50%; border: none; background: transparent; color: var(--muted); cursor: pointer;
+  }
+  .icon-btn:hover { background: var(--bg); color: var(--text); }
+
+  .fab {
+    display: none; position: fixed; right: 20px; bottom: 24px; width: 56px; height: 56px; border-radius: 50%;
+    background: var(--primary); color: #fff; align-items: center; justify-content: center; border: none;
+    box-shadow: 0 6px 20px rgba(2,118,252,0.4); cursor: pointer; z-index: 5;
+  }
+
+  /* ---------- Modals ---------- */
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(11,28,55,.45);
+    align-items: center; justify-content: center; z-index: 20; padding: 16px;
+  }
+  .modal-backdrop.active { display: flex; }
+  .modal-box { background: var(--surface); border-radius: 16px; width: 100%; max-width: 480px; max-height: 86vh; overflow-y: auto; }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px; border-bottom: 1px solid var(--border); }
+  .modal-head h3 { margin: 0; font-size: 16px; color: var(--navy); display: flex; align-items: center; gap: 8px; }
+  .modal-body { padding: 20px; }
+  .modal-body input, .modal-body textarea {
+    width: 100%; padding: 11px 13px; margin: 6px 0; background: var(--bg); border: 1px solid var(--border);
+    color: var(--text); border-radius: var(--radius-sm); font-family: inherit; font-size: 14px;
+  }
+  .modal-body input:focus, .modal-body textarea:focus { outline: none; border-color: var(--primary); background: var(--surface); }
+  .modal-body textarea { min-height: 140px; resize: vertical; }
+  .modal-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--border); }
+  .field-label { font-size: 12px; color: var(--muted); font-weight: 600; margin: 12px 0 0; text-transform: uppercase; letter-spacing: .03em; }
+  .field-label:first-child { margin-top: 0; }
+
+  .chip-input {
+    position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    min-height: 44px; padding: 6px 10px; margin: 6px 0;
+    background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  }
+  .chip-input:focus-within { border-color: var(--primary); background: var(--surface); }
+  .chip-input input {
+    flex: 1; min-width: 120px; border: none; background: transparent; padding: 6px 2px;
+    font-size: 14px; font-family: inherit; color: var(--text); margin: 0; width: auto;
+  }
+  .chip-input input:focus { outline: none; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 4px; background: #e8f2ff; color: var(--primary);
+    padding: 4px 4px 4px 10px; border-radius: 999px; font-size: 13px; white-space: nowrap;
+  }
+  .chip button {
+    border: none; background: none; color: var(--primary); cursor: pointer; font-size: 16px;
+    line-height: 1; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  }
+  .chip button:hover { background: rgba(2,118,252,.15); color: var(--danger); }
+  .att-btn-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .att-btn-row .btn { padding: 8px 12px; font-size: 13px; }
+  .att-total { font-size: 12px; color: var(--muted); }
+  .att-total.warn { color: var(--danger); font-weight: 600; }
+  .compose-atts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .list-item .att-flag { display: inline-flex; align-items: center; gap: 2px; color: var(--primary); margin-left: 6px; font-size: 12px; vertical-align: middle; }
+  .list-item .att-flag svg { width: 13px; height: 13px; }
+  .btn[disabled] { opacity: .6; cursor: default; }
+  .autocomplete-dropdown {
+    position: absolute; top: 100%; left: 0; right: 0; margin-top: 4px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: var(--radius-sm); box-shadow: 0 8px 24px rgba(11,28,55,.12);
+    max-height: 220px; overflow-y: auto; z-index: 15;
+  }
+  .autocomplete-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; cursor: pointer; }
+  .autocomplete-item:hover { background: var(--bg); }
+  .ac-name { font-size: 13px; color: var(--text); }
+  .ac-email { font-size: 12px; color: var(--muted); }
+  .checkbox-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text); margin: 16px 0 4px; }
+  .checkbox-row input { width: auto; margin: 0; }
+
+  table.users { width: 100%; border-collapse: collapse; margin-top: 4px; font-size: 13px; }
+  table.users th { text-align: left; padding: 8px 6px; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--border); }
+  table.users td { padding: 10px 6px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  table.users .user-cell { display: flex; align-items: center; gap: 8px; }
+  .role-pill { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--bg); color: var(--muted); }
+  .role-pill.admin { background: #e8f2ff; color: var(--primary); }
+  .row-actions { display: flex; gap: 4px; justify-content: flex-end; }
+
+  /* ---------- Mobile ---------- */
+  @media (max-width: 900px) {
+    .topbar { display: flex; }
+    .sidebar {
+      position: fixed; inset: 0 25% 0 0; z-index: 30; transform: translateX(-100%);
+      transition: transform .2s ease; box-shadow: 4px 0 24px rgba(11,28,55,.15);
+    }
+    .sidebar.open { transform: translateX(0); }
+    .sidebar-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(11,28,55,.4); z-index: 25;
+    }
+    .sidebar-backdrop.active { display: block; }
+    .col-list { width: 100%; border-right: none; }
+    .col-list.hidden { display: none; }
+    .col-detail { display: none; }
+    .col-detail.active { display: block; }
+    .detail-inner { padding: 16px 14px 60px; }
+    .detail-toolbar .icon-btn.back { display: inline-flex; }
+    .list-header { display: none; }
+    .fab { display: flex; }
+    .compose-btn.desktop-only { display: none; }
+  }
+  @media (min-width: 901px) {
+    .sidebar-backdrop { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="card">
+    <div class="brand">
+      <img src="/logo.png" alt="Surat">
+      <h1>Surat</h1>
+      <p>Masuk ke akun email contoh.com kamu</p>
+    </div>
+    <div class="field">
+      <svg data-lucide="mail"></svg>
+      <input id="loginEmail" type="email" placeholder="Email" autocomplete="username">
+    </div>
+    <div class="field">
+      <svg data-lucide="lock"></svg>
+      <input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password">
+    </div>
+    <div class="error-text" id="loginError"></div>
+    <button class="btn block" onclick="doLogin()">
+      <svg data-lucide="log-in"></svg>
+      Masuk
+    </button>
+  </div>
+</div>
+
+<div id="app">
+  <div class="topbar">
+    <button class="icon-btn" onclick="toggleSidebar()"><svg data-lucide="menu"></svg></button>
+    <div class="brand-mini"><img src="/logo.png" alt=""> Surat</div>
+    <div class="spacer"></div>
+  </div>
+
+  <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar()"></div>
+
+  <div class="shell">
+    <div class="sidebar" id="sidebar">
+      <div class="brand"><img src="/logo.png" alt=""><span>Surat</span></div>
+      <button class="btn compose-btn desktop-only" onclick="openCompose()">
+        <svg data-lucide="square-pen"></svg> Tulis Email
+      </button>
+      <div class="nav-item active" data-folder="inbox" onclick="switchFolder('inbox')">
+        <svg data-lucide="inbox"></svg> Inbox
+      </div>
+      <div class="nav-item" data-folder="sent" onclick="switchFolder('sent')">
+        <svg data-lucide="send"></svg> Terkirim
+      </div>
+      <div class="spacer"></div>
+      <div class="divider"></div>
+      <div class="nav-item" id="adminBtn" style="display:none" onclick="openAdmin()">
+        <svg data-lucide="users"></svg> Kelola User
+      </div>
+      <div class="nav-item" onclick="openPassword()">
+        <svg data-lucide="key-round"></svg> Ganti Password
+      </div>
+      <div class="nav-item" onclick="openSignature()">
+        <svg data-lucide="file-signature"></svg> Tanda Tangan
+      </div>
+      <div class="who"><div class="avatar" id="whoAvatar"></div><span id="whoAmI"></span></div>
+      <div class="nav-item" onclick="doLogout()">
+        <svg data-lucide="log-out"></svg> Keluar
+      </div>
+    </div>
+
+    <div class="col-list" id="listCol">
+      <div class="list-header" id="listHeader">Inbox</div>
+      <div id="listItems"></div>
+    </div>
+
+    <div class="col-detail" id="detailCol">
+      <div class="detail-inner">
+        <div class="detail-toolbar">
+          <button class="icon-btn back" onclick="closeDetail()"><svg data-lucide="arrow-left"></svg></button>
+        </div>
+        <div id="detail">
+          <div class="empty-state">
+            <svg data-lucide="mail-open"></svg>
+            <div>Pilih email untuk dibaca.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button class="fab" onclick="openCompose()"><svg data-lucide="square-pen"></svg></button>
+</div>
+
+<div class="modal-backdrop" id="composeModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3><svg data-lucide="square-pen"></svg> Tulis Email</h3>
+      <button class="icon-btn" onclick="closeModal('composeModal')"><svg data-lucide="x"></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="field-label">Kepada</div>
+      <div class="chip-input" id="composeToBox">
+        <div class="chips" id="composeToChips"></div>
+        <input id="composeToText" type="text" placeholder="Ketik email, lalu koma atau Enter" autocomplete="off">
+        <div class="autocomplete-dropdown" id="composeToSuggest"></div>
+      </div>
+      <input id="composeSubject" placeholder="Subjek">
+      <textarea id="composeBody" placeholder="Isi pesan"></textarea>
+      <input id="composeFiles" type="file" multiple hidden onchange="addComposeFiles(this)">
+      <div class="att-btn-row">
+        <button type="button" class="btn ghost" onclick="document.getElementById('composeFiles').click()"><svg data-lucide="paperclip"></svg> Lampirkan file</button>
+        <span class="att-total" id="composeAttTotal"></span>
+      </div>
+      <div class="compose-atts" id="composeAtts"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" onclick="closeModal('composeModal')">Batal</button>
+      <button class="btn" id="sendBtn" onclick="sendEmail()"><svg data-lucide="send"></svg> <span id="sendBtnLabel">Kirim</span></button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="passwordModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3><svg data-lucide="key-round"></svg> Ganti Password</h3>
+      <button class="icon-btn" onclick="closeModal('passwordModal')"><svg data-lucide="x"></svg></button>
+    </div>
+    <div class="modal-body">
+      <input id="pwCurrent" type="password" placeholder="Password lama" autocomplete="current-password">
+      <input id="pwNew" type="password" placeholder="Password baru (min. 8 karakter)" autocomplete="new-password">
+      <div class="error-text" id="pwError"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" onclick="closeModal('passwordModal')">Batal</button>
+      <button class="btn" onclick="changePassword()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="signatureModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3><svg data-lucide="file-signature"></svg> Tanda Tangan Email</h3>
+      <button class="icon-btn" onclick="closeModal('signatureModal')"><svg data-lucide="x"></svg></button>
+    </div>
+    <div class="modal-body">
+      <textarea id="sigText" placeholder="Contoh:&#10;Nama&#10;Jabatan"></textarea>
+      <label class="checkbox-row">
+        <input type="checkbox" id="sigShowLogo" checked>
+        Tampilkan logo
+      </label>
+      <div class="error-text" id="sigError"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" onclick="closeModal('signatureModal')">Batal</button>
+      <button class="btn" onclick="saveSignature()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="adminModal">
+  <div class="modal-box" style="max-width:600px">
+    <div class="modal-head">
+      <h3><svg data-lucide="users"></svg> Kelola User</h3>
+      <button class="icon-btn" onclick="closeModal('adminModal')"><svg data-lucide="x"></svg></button>
+    </div>
+    <div class="modal-body">
+      <div id="userTableWrap"></div>
+      <div class="field-label">Tambah user baru</div>
+      <input id="newUserEmail" type="email" placeholder="Email (mis. orang@contoh.com)">
+      <input id="newUserPassword" type="password" placeholder="Password awal (min. 8 karakter)">
+      <div class="error-text" id="adminError"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" onclick="closeModal('adminModal')">Tutup</button>
+      <button class="btn" onclick="createUser()"><svg data-lucide="user-plus"></svg> Tambah User</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let TOKEN = localStorage.getItem('surat_token') || '';
+let ME = null;
+let currentFolder = 'inbox';
+let CONTACTS = [];
+let toChips = [];
+
+function icons() { if (window.lucide) lucide.createIcons(); }
+
+async function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  const errEl = document.getElementById('loginError');
+  errEl.textContent = '';
+  if (!email || !password) { errEl.textContent = 'Email dan password wajib diisi'; return; }
+
+  const res = await fetch('/api/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password }),
+  });
+  const data = await res.json();
+  if (!res.ok) { errEl.textContent = data.error || 'Login gagal'; return; }
+
+  TOKEN = data.token;
+  ME = { email: data.email, is_admin: data.is_admin };
+  localStorage.setItem('surat_token', TOKEN);
+  enterApp();
+}
+
+function enterApp() {
+  document.getElementById('login').style.display = 'none';
+  document.getElementById('app').classList.add('active');
+  document.getElementById('whoAmI').textContent = ME.email;
+  document.getElementById('whoAvatar').textContent = ME.email[0];
+  document.getElementById('adminBtn').style.display = ME.is_admin ? 'flex' : 'none';
+  icons();
+  loadList();
+  loadContacts();
+}
+
+async function loadContacts() {
+  const res = await api('/api/contacts');
+  if (!res) return;
+  CONTACTS = await res.json();
+}
+
+async function bootstrap() {
+  if (!TOKEN) { icons(); return; }
+  const res = await api('/api/me');
+  if (!res) return;
+  ME = await res.json();
+  enterApp();
+}
+window.addEventListener('DOMContentLoaded', bootstrap);
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, {
+    ...opts,
+    headers: { ...(opts.headers || {}), 'Authorization': `Bearer ${TOKEN}` },
+  });
+  if (res.status === 401) {
+    localStorage.removeItem('surat_token');
+    location.reload();
+    return null;
+  }
+  return res;
+}
+
+async function doLogout() {
+  await api('/api/logout', { method: 'POST' });
+  localStorage.removeItem('surat_token');
+  location.reload();
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarBackdrop').classList.toggle('active');
+}
+
+function switchFolder(folder) {
+  currentFolder = folder;
+  document.querySelectorAll('.nav-item[data-folder]').forEach(el => el.classList.toggle('active', el.dataset.folder === folder));
+  document.getElementById('listHeader').textContent = folder === 'sent' ? 'Terkirim' : 'Inbox';
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarBackdrop').classList.remove('active');
+  closeDetail();
+  loadList();
+}
+
+function initials(nameOrEmail) {
+  return (nameOrEmail || '?').trim()[0] || '?';
+}
+
+function timeAgo(ts) {
+  const d = new Date(ts);
+  const now = new Date();
+  const sameDay = d.toDateString() === now.toDateString();
+  return sameDay
+    ? d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+    : d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+}
+
+async function loadList() {
+  const res = await api(`/api/emails?folder=${currentFolder}`);
+  if (!res) return;
+  const emails = await res.json();
+  const col = document.getElementById('listItems');
+  col.innerHTML = emails.map(e => `
+    <div class="list-item ${e.is_read ? '' : 'unread'}" onclick="openEmail('${e.id}')">
+      <div class="avatar">${escapeHtml(initials(e.from_name || e.from_address))}</div>
+      <div class="content">
+        <div class="row1">
+          <div class="from">${escapeHtml(e.from_name || e.from_address)}</div>
+          <div class="date">${timeAgo(e.received_at)}</div>
+        </div>
+        <div class="subj">${escapeHtml(e.subject || '(tanpa subjek)')}${e.attachment_count ? `<span class="att-flag" title="${e.attachment_count} lampiran"><svg data-lucide="paperclip"></svg>${e.attachment_count}</span>` : ''}</div>
+      </div>
+    </div>
+  `).join('') || `
+    <div class="empty-state">
+      <svg data-lucide="inbox"></svg>
+      <div>Belum ada email di folder ini.</div>
+    </div>
+  `;
+  icons();
+}
+
+function showDetailMobile() {
+  document.getElementById('listCol').classList.add('hidden');
+  document.getElementById('detailCol').classList.add('active');
+}
+function closeDetail() {
+  document.getElementById('listCol').classList.remove('hidden');
+  document.getElementById('detailCol').classList.remove('active');
+}
+
+async function openEmail(id) {
+  const res = await api(`/api/emails/${id}`);
+  if (!res) return;
+  const e = await res.json();
+  const atts = (e.attachments || []).map(a =>
+    `<a class="att" href="/api/attachments/${a.id}?token=${TOKEN}" target="_blank"><svg data-lucide="paperclip"></svg>${escapeHtml(a.filename)}</a>`
+  ).join('');
+  document.getElementById('detail').innerHTML = `
+    <div class="detail-card">
+      <h2>${escapeHtml(e.subject || '(tanpa subjek)')}</h2>
+      <div class="meta-row">
+        <div class="avatar">${escapeHtml(initials(e.from_name || e.from_address))}</div>
+        <div class="meta-text">
+          <div><b>${escapeHtml(e.from_name || e.from_address)}</b> <span class="addr">&lt;${escapeHtml(e.from_address)}&gt;</span></div>
+          <div class="date">${new Date(e.received_at).toLocaleString('id-ID')}</div>
+        </div>
+      </div>
+      <div id="bodyContainer"></div>
+      ${atts ? `<div class="att-list">${atts}</div>` : ''}
+    </div>
+  `;
+  renderBody(e.body_html, e.body_text);
+  icons();
+  showDetailMobile();
+  loadList();
+}
+
+// Isi email (terutama body_html dari email masuk) tidak boleh dipercaya:
+// dirender di dalam <iframe sandbox> tanpa allow-scripts/allow-same-origin
+// supaya HTML/JS berbahaya dari pengirim tidak bisa jalan di context webmail ini.
+function renderBody(bodyHtml, bodyText) {
+  const container = document.getElementById('bodyContainer');
+  if (!bodyHtml) {
+    const pre = document.createElement('pre');
+    pre.style.whiteSpace = 'pre-wrap';
+    pre.style.fontFamily = 'inherit';
+    pre.style.margin = '0';
+    pre.textContent = bodyText || '';
+    container.appendChild(pre);
+    return;
+  }
+  const iframe = document.createElement('iframe');
+  iframe.sandbox = '';
+  iframe.style.width = '100%';
+  iframe.style.border = 'none';
+  iframe.style.background = '#fff';
+  iframe.style.borderRadius = '8px';
+  container.appendChild(iframe);
+  iframe.srcdoc = bodyHtml;
+  iframe.onload = () => {
+    try {
+      iframe.style.height = iframe.contentDocument.documentElement.scrollHeight + 20 + 'px';
+    } catch {
+      iframe.style.height = '600px';
+    }
+  };
+}
+
+let composeFiles = [];
+
+function fmtSize(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+
+function renderComposeFiles() {
+  document.getElementById('composeAtts').innerHTML = composeFiles.map((f, i) => `
+    <span class="chip"><svg data-lucide="paperclip" style="width:13px;height:13px"></svg>${escapeHtml(f.name)} (${fmtSize(f.size)})
+      <button type="button" onclick="removeComposeFile(${i})" title="Hapus">&times;</button></span>`).join('');
+  const total = composeFiles.reduce((a, f) => a + f.size, 0);
+  const el = document.getElementById('composeAttTotal');
+  el.textContent = composeFiles.length ? `${composeFiles.length} lampiran | ${fmtSize(total)}` + (total > 4000000 ? ' | melebihi 4 MB, kemungkinan ditolak' : '') : '';
+  el.classList.toggle('warn', total > 4000000);
+  document.getElementById('sendBtnLabel').textContent = composeFiles.length ? `Kirim (${composeFiles.length} lampiran)` : 'Kirim';
+  icons();
+}
+function addComposeFiles(input) {
+  for (const f of input.files) composeFiles.push(f);
+  input.value = '';
+  renderComposeFiles();
+}
+function removeComposeFile(i) { composeFiles.splice(i, 1); renderComposeFiles(); }
+
+function openCompose() {
+  composeFiles = [];
+  renderComposeFiles();
+  toChips = [];
+  renderChips();
+  document.getElementById('composeToText').value = '';
+  document.getElementById('composeToSuggest').innerHTML = '';
+  document.getElementById('composeModal').classList.add('active');
+  icons();
+}
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+// --- Chip input "Kepada" + autocomplete dari address book ---
+function renderChips() {
+  document.getElementById('composeToChips').innerHTML = toChips.map((email, i) => `
+    <span class="chip">${escapeHtml(email)}<button type="button" onclick="removeChip(${i})">&times;</button></span>
+  `).join('');
+}
+
+function removeChip(i) {
+  toChips.splice(i, 1);
+  renderChips();
+}
+
+function addChip(raw) {
+  const email = raw.trim().replace(/[,;]+$/, '').trim();
+  if (!email) return;
+  if (!toChips.some(e => e.toLowerCase() === email.toLowerCase())) toChips.push(email);
+  renderChips();
+}
+
+function setupComposeToInput() {
+  const input = document.getElementById('composeToText');
+  const suggestBox = document.getElementById('composeToSuggest');
+
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ',') {
+      e.preventDefault();
+      if (input.value.trim()) addChip(input.value);
+      input.value = '';
+      suggestBox.innerHTML = '';
+    } else if (e.key === 'Backspace' && !input.value && toChips.length) {
+      toChips.pop();
+      renderChips();
+    }
+  });
+
+  input.addEventListener('input', () => {
+    const q = input.value.trim().toLowerCase();
+    if (!q) { suggestBox.innerHTML = ''; return; }
+    const matches = CONTACTS.filter(c =>
+      !toChips.some(e => e.toLowerCase() === c.email.toLowerCase()) &&
+      (c.email.toLowerCase().includes(q) || (c.name || '').toLowerCase().includes(q))
+    ).slice(0, 6);
+    suggestBox.innerHTML = matches.map(c => `
+      <div class="autocomplete-item" data-email="${escapeHtml(c.email)}" onclick="pickContact(this.dataset.email)">
+        <div class="avatar" style="width:24px;height:24px;font-size:11px">${escapeHtml(initials(c.name || c.email))}</div>
+        <div>
+          <div class="ac-name">${escapeHtml(c.name || c.email)}</div>
+          ${c.name ? `<div class="ac-email">${escapeHtml(c.email)}</div>` : ''}
+        </div>
+      </div>
+    `).join('');
+  });
+
+  input.addEventListener('paste', (e) => {
+    const text = (e.clipboardData || window.clipboardData).getData('text');
+    if (/[,;\n]/.test(text)) {
+      e.preventDefault();
+      text.split(/[,;\n]/).forEach(addChip);
+      input.value = '';
+      suggestBox.innerHTML = '';
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!document.getElementById('composeToBox').contains(e.target)) suggestBox.innerHTML = '';
+  });
+}
+window.addEventListener('DOMContentLoaded', setupComposeToInput);
+
+function pickContact(email) {
+  addChip(email);
+  const input = document.getElementById('composeToText');
+  input.value = '';
+  document.getElementById('composeToSuggest').innerHTML = '';
+  input.focus();
+}
+
+async function sendEmail() {
+  const leftover = document.getElementById('composeToText').value.trim();
+  if (leftover) addChip(leftover);
+  document.getElementById('composeToText').value = '';
+
+  const to = toChips.join(',');
+  const subject = document.getElementById('composeSubject').value.trim();
+  const text = document.getElementById('composeBody').value;
+  if (!to || !subject) return alert('Kepada dan subjek wajib diisi');
+
+  const fd = new FormData();
+  fd.append('to', to);
+  fd.append('subject', subject);
+  fd.append('text', text);
+  for (const f of composeFiles) fd.append('files', f);
+  const btn = document.getElementById('sendBtn'), lbl = document.getElementById('sendBtnLabel'), prev = lbl.textContent;
+  btn.disabled = true; lbl.textContent = composeFiles.length ? 'Mengirim lampiran...' : 'Mengirim...';
+  let res;
+  try { res = await api('/api/send', { method: 'POST', body: fd }); } finally { btn.disabled = false; lbl.textContent = prev; }
+  if (!res) return;
+  const data = await res.json();
+  if (data.ok) {
+    closeModal('composeModal');
+    toChips = [];
+    renderChips();
+    document.getElementById('composeSubject').value = '';
+    document.getElementById('composeBody').value = '';
+    composeFiles = [];
+    renderComposeFiles();
+    loadContacts();
+    if (currentFolder === 'sent') loadList();
+  } else {
+    alert('Gagal kirim: ' + (data.detail || data.error));
+  }
+}
+
+function openPassword() {
+  document.getElementById('pwCurrent').value = '';
+  document.getElementById('pwNew').value = '';
+  document.getElementById('pwError').textContent = '';
+  document.getElementById('passwordModal').classList.add('active');
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarBackdrop').classList.remove('active');
+  icons();
+}
+
+async function changePassword() {
+  const current_password = document.getElementById('pwCurrent').value;
+  const new_password = document.getElementById('pwNew').value;
+  const errEl = document.getElementById('pwError');
+  errEl.textContent = '';
+
+  const res = await api('/api/me/password', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ current_password, new_password }),
+  });
+  if (!res) return;
+  const data = await res.json();
+  if (data.ok) {
+    closeModal('passwordModal');
+    alert('Password berhasil diganti.');
+  } else {
+    errEl.textContent = data.error || 'Gagal ganti password';
+  }
+}
+
+async function openSignature() {
+  document.getElementById('sigError').textContent = '';
+  document.getElementById('signatureModal').classList.add('active');
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarBackdrop').classList.remove('active');
+  icons();
+
+  const res = await api('/api/me/signature');
+  if (!res) return;
+  const data = await res.json();
+  document.getElementById('sigText').value = data.signature || '';
+  document.getElementById('sigShowLogo').checked = data.show_logo !== false;
+}
+
+async function saveSignature() {
+  const signature = document.getElementById('sigText').value;
+  const show_logo = document.getElementById('sigShowLogo').checked;
+  const errEl = document.getElementById('sigError');
+  errEl.textContent = '';
+
+  const res = await api('/api/me/signature', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ signature, show_logo }),
+  });
+  if (!res) return;
+  const data = await res.json();
+  if (data.ok) {
+    closeModal('signatureModal');
+  } else {
+    errEl.textContent = data.error || 'Gagal simpan tanda tangan';
+  }
+}
+
+async function openAdmin() {
+  document.getElementById('adminError').textContent = '';
+  document.getElementById('newUserEmail').value = '';
+  document.getElementById('newUserPassword').value = '';
+  document.getElementById('adminModal').classList.add('active');
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarBackdrop').classList.remove('active');
+  await loadUsers();
+}
+
+async function loadUsers() {
+  const res = await api('/api/admin/users');
+  if (!res) return;
+  const users = await res.json();
+  const wrap = document.getElementById('userTableWrap');
+  wrap.innerHTML = `
+    <table class="users">
+      <thead><tr><th>User</th><th>Role</th><th></th></tr></thead>
+      <tbody>
+        ${users.map(u => `
+          <tr>
+            <td>
+              <div class="user-cell">
+                <div class="avatar" style="width:28px;height:28px;font-size:12px">${escapeHtml(initials(u.email))}</div>
+                ${escapeHtml(u.email)}
+              </div>
+            </td>
+            <td><span class="role-pill ${u.is_admin ? 'admin' : ''}">${u.is_admin ? 'admin' : 'user'}</span></td>
+            <td class="row-actions">
+              <button class="icon-btn" title="Reset password" data-email="${escapeHtml(u.email)}" onclick="resetUserPassword(this.dataset.email)"><svg data-lucide="rotate-ccw"></svg></button>
+              ${u.email === ME.email ? '' : `<button class="icon-btn" title="Hapus" data-email="${escapeHtml(u.email)}" onclick="deleteUser(this.dataset.email)"><svg data-lucide="trash-2"></svg></button>`}
+            </td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+  icons();
+}
+
+async function createUser() {
+  const email = document.getElementById('newUserEmail').value.trim();
+  const password = document.getElementById('newUserPassword').value;
+  const errEl = document.getElementById('adminError');
+  errEl.textContent = '';
+
+  const res = await api('/api/admin/users', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password }),
+  });
+  if (!res) return;
+  const data = await res.json();
+  if (data.ok) {
+    document.getElementById('newUserEmail').value = '';
+    document.getElementById('newUserPassword').value = '';
+    await loadUsers();
+  } else {
+    errEl.textContent = data.error || 'Gagal tambah user';
+  }
+}
+
+async function deleteUser(email) {
+  if (!confirm(`Hapus user ${email}?`)) return;
+  const res = await api(`/api/admin/users/${encodeURIComponent(email)}`, { method: 'DELETE' });
+  if (!res) return;
+  const data = await res.json();
+  if (data.ok) await loadUsers();
+  else alert(data.error || 'Gagal hapus user');
+}
+
+async function resetUserPassword(email) {
+  const password = prompt(`Password baru untuk ${email} (min. 8 karakter):`);
+  if (!password) return;
+  const res = await api(`/api/admin/users/${encodeURIComponent(email)}/password`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password }),
+  });
+  if (!res) return;
+  const data = await res.json();
+  if (data.ok) alert('Password diganti.');
+  else alert(data.error || 'Gagal reset password');
+}
+
+function escapeHtml(s) {
+  return (s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+</script>
+</body>
+</html>
